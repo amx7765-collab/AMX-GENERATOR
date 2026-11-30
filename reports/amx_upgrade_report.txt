@@ -1,0 +1,1176 @@
+========== AMX GENERATOR REPORT ==========
+
+========== PROJECT FILES ==========
+
+[data]
+health_report.txt | 115 bytes
+operator_links.json | 364 bytes
+operators.json | 282 bytes
+settings.json | 33 bytes
+system.log | 119 bytes
+
+[qr]
+20261129_213934_d6158d.png | 1236 bytes
+20261130_162825_5384.png | 478 bytes
+20261130_163116_9624.png | 492 bytes
+20261130_163154_3049.png | 487 bytes
+20261130_164137_8521.png | 487 bytes
+
+[configs]
+20261129_213934_d6158d.conf | 3 bytes
+
+[exports]
+20261129_220429_e71c20.txt | 135 bytes
+
+[reports]
+full_test_report.txt | 2405 bytes
+
+========== config.py ==========
+
+import os
+import sys
+import time
+import random
+from qr_generator import generate_qr
+from config_manager import list_configs, delete_config
+from operator_manager import show_operators
+from settings_manager import select_operator
+from operator_center import run_operator
+from profile_manager import profile_menu
+from dashboard import show_dashboard
+from export_manager import export_menu
+from backup_manager import backup_menu
+from import_manager import import_menu
+from config_inspector import inspect_configs
+from health_manager import run_health_check
+from wireguard_builder import build_wireguard
+from search_manager import search_configs
+from system_logger import show_logs, clear_logs
+from datetime import datetime
+
+# ==============================
+# AMX NETWORK GENERATOR V2
+# Professional Red Edition
+# ==============================
+
+R = "\033[91m"
+BR = "\033[1;91m"
+DARK = "\033[31m"
+W = "\033[97m"
+G = "\033[92m"
+Y = "\033[93m"
+GRAY = "\033[90m"
+RESET = "\033[0m"
+BOLD = "\033[1m"
+
+VERSION = "2.0.0"
+AUTHOR = "AMX"
+START_TIME = datetime.now()
+
+
+def clear():
+    os.system("clear")
+
+
+def line():
+    print(R + "━" * 46 + RESET)
+
+
+def header():
+    print(BR + r"""
+       █████╗ ███╗   ███╗██╗  ██╗
+      ██╔══██╗████╗ ████║╚██╗██╔╝
+      ███████║██╔████╔██║ ╚███╔╝
+      ██╔══██║██║╚██╔╝██║ ██╔██╗
+      ██║  ██║██║ ╚═╝ ██║██╔╝ ██╗
+      ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝
+    """ + RESET)
+
+    print(BR + BOLD + "       NETWORK CONFIG GENERATOR" + RESET)
+    print(GRAY + "       PROFESSIONAL EDITION" + RESET)
+    print(R + "       VERSION " + VERSION + RESET)
+    line()
+
+
+def status_panel():
+    print(W + BOLD + "  SYSTEM INFORMATION" + RESET)
+    print(f"  {GRAY}Developer  : {BR}AMX{RESET}")
+    print(f"  {GRAY}Platform   : {W}TERMUX / LINUX{RESET}")
+    print(f"  {GRAY}Engine     : {G}INITIALIZED{RESET}")
+    print(f"  {GRAY}Date       : {W}{datetime.now().strftime('%Y-%m-%d')}{RESET}")
+    line()
+
+
+def option(number, title, subtitle=""):
+    print(
+        f"  {BR}[{number}]{RESET} "
+        f"{W}{BOLD}{title}{RESET}"
+    )
+    if subtitle:
+        print(f"      {GRAY}{subtitle}{RESET}")
+
+
+def pause():
+    input(f"\n{GRAY}  Press Enter to continue...{RESET}")
+
+
+def loading(message):
+    print()
+    for i in range(1, 21):
+        percent = i * 5
+        bar = "█" * (i // 2) + "░" * (10 - i // 2)
+        print(
+            f"\r  {R}{bar}{RESET} "
+            f"{W}{percent}% {GRAY}{message}{RESET}",
+            end="",
+            flush=True
+        )
+        time.sleep(0.035)
+    print()
+
+
+def submenu(title, description, items):
+    while True:
+        clear()
+        header()
+
+        print(f"\n  {BR}{title}{RESET}")
+        print(f"  {GRAY}{description}{RESET}\n")
+        line()
+
+        for number, name, subtitle in items:
+            option(number, name, subtitle)
+
+        line()
+        choice = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+
+        if choice == "0":
+            return
+
+        selected = next(
+            (item for item in items if item[0] == choice),
+            None
+        )
+
+        if selected:
+            clear()
+            header()
+            print(f"\n  {BR}{selected[1]}{RESET}")
+            print(f"\n  {Y}This module is not connected yet.{RESET}")
+            print(f"  {GRAY}No configuration was generated.{RESET}")
+            pause()
+
+
+def operator_menu(name):
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}{name} CONFIGURATION{RESET}\n")
+        option("1", "RANDOM AUTHORIZED LINK", "Select one of 8 configured slots")
+        option("2", "VIEW SLOT STATUS", "Show empty and filled slots")
+        option("0", "BACK", "Return to operator center")
+
+        choice = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+
+        if choice == "0":
+            return
+
+        elif choice == "1":
+            clear()
+            header()
+            run_operator(name)
+            pause()
+
+        elif choice == "2":
+            import json
+            from pathlib import Path
+            data_file = Path(__file__).resolve().parent / "data" / "operator_links.json"
+            try:
+                data = json.loads(data_file.read_text(encoding="utf-8"))
+                slots = data.get(name, [""] * 8)
+            except Exception:
+                slots = [""] * 8
+
+            clear()
+            header()
+            print(f"\n  {BR}{name} SLOT STATUS{RESET}\n")
+            for index, value in enumerate(slots, 1):
+                status = "CONFIGURED" if isinstance(value, str) and value.strip() else "EMPTY"
+                color = G if status == "CONFIGURED" else GRAY
+                print(f"  [{index}] {color}{status}{RESET}")
+            pause()
+
+        else:
+            print(f"\n  {R}Invalid option.{RESET}")
+            time.sleep(1)
+
+
+def run_screen(title, action, wait=True):
+    clear()
+    header()
+    print(f"\n  {BR}{title}{RESET}\n")
+    action()
+    if wait:
+        pause()
+
+
+def config_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}CONFIGURATION CENTER{RESET}\n")
+        option("1", "VIEW CONFIGS")
+        option("2", "DELETE CONFIG")
+        option("3", "SEARCH CONFIGS")
+        option("4", "INSPECT CONFIG")
+        option("5", "CONFIG HEALTH")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        actions = {
+            "1": list_configs,
+            "2": delete_config,
+            "3": search_configs,
+            "4": inspect_configs,
+            "5": run_health_check,
+        }
+        if c == "0":
+            return
+        if c in actions:
+            run_screen("CONFIGURATION", actions[c])
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def wireguard_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}WIREGUARD CENTER{RESET}\n")
+        option("1", "BUILD CONFIG")
+        option("2", "VIEW CONFIGS")
+        option("3", "INSPECT CONFIGS")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        if c == "0":
+            return
+        elif c == "1":
+            run_screen("WIREGUARD BUILDER", build_wireguard)
+        elif c == "2":
+            run_screen("SAVED CONFIGS", list_configs)
+        elif c == "3":
+            run_screen("CONFIG INSPECTOR", inspect_configs)
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def operator_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}OPERATOR CENTER{RESET}\n")
+        option("1", "IRANCELL")
+        option("2", "HAMRAH AVAL")
+        option("3", "RIGHTEL")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        names = {"1": "IRANCELL", "2": "HAMRAH AVAL", "3": "RIGHTEL"}
+        if c == "0":
+            return
+        if c in names:
+            select_operator(names[c])
+            operator_menu(names[c])
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def log_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}SYSTEM LOG{RESET}\n")
+        option("1", "VIEW LOGS")
+        option("2", "CLEAR LOGS")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        if c == "0":
+            return
+        elif c == "1":
+            run_screen("RECENT LOGS", show_logs)
+        elif c == "2":
+            run_screen("CLEAR LOGS", clear_logs)
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def system_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}SYSTEM CENTER{RESET}\n")
+        option("1", "AMX DASHBOARD")
+        option("2", "SYSTEM INFORMATION")
+        option("3", "SYSTEM LOG")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        if c == "0":
+            return
+        elif c == "1":
+            run_screen("AMX DASHBOARD", show_dashboard)
+        elif c == "2":
+            def info():
+                print(f"  Version   : {VERSION}")
+                print(f"  Developer : {AUTHOR}")
+                print("  Platform  : Termux / Linux")
+                print("  Server    : Not configured")
+                print("  Network   : Not tested")
+            run_screen("SYSTEM INFORMATION", info)
+        elif c == "3":
+            log_center()
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def advanced_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}ADVANCED MODULES{RESET}\n")
+        option("1", "RANDOM CONFIG")
+        option("2", "WARP ENGINE")
+        option("3", "V2RAY / NEKOBOX")
+        option("4", "ACTIVATION SYSTEM")
+        option("0", "BACK")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        if c == "0":
+            return
+        titles = {
+            "1": ("RANDOM CONFIG", "RANDOM PROFILE SELECTION"),
+            "2": ("WARP ENGINE", "CLOUDFLARE WARP MODULE"),
+            "3": ("CLIENT COMPATIBILITY", "V2RAY / NEKOBOX"),
+            "4": ("ACTIVATION SYSTEM", "USER ACCESS MANAGEMENT"),
+        }
+        if c in titles:
+            title, desc = titles[c]
+            submenu(title, desc, [
+                ("1", "OPEN MODULE", "Not connected yet"),
+                ("0", "BACK", "Return"),
+            ])
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+def qr_center():
+    while True:
+        clear()
+        header()
+        print(f"\n  {BR}QR CENTER{RESET}\n")
+        option("1", "GENERATE QR", "Validate and save an authorized config")
+        option("0", "BACK")
+        choice = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+
+        if choice == "0":
+            return
+        elif choice == "1":
+            run_screen("AMX QR GENERATOR", generate_qr)
+        else:
+            print("Invalid option.")
+            time.sleep(1)
+
+
+
+
+def help_center():
+    import textwrap
+
+    clear()
+    header()
+
+    width = 72
+    inner = width - 4
+
+    sections = [
+        ("AMX GENERATOR - COMPLETE USER GUIDE", [
+            "Welcome to AMX GENERATOR.",
+            "This guide explains the main menu, available tools and basic workflows.",
+            "Read each section before using an unfamiliar feature."
+        ]),
+        ("01 - OPERATORS", [
+            "Manage operator profiles and their local settings.",
+            "Available profile labels: IRANCELL, HAMRAH AVAL and RIGHTEL.",
+            "Operator profiles are local labels, not direct carrier integrations."
+        ]),
+        ("02 - CONFIG CENTER", [
+            "View the configuration files saved on your device.",
+            "Search configurations using their IDs or available information.",
+            "Inspect configuration structure and review file details.",
+            "Delete a file only after checking that it is the correct one.",
+            "Health checks examine structure; they do not prove a live connection."
+        ]),
+        ("03 - WIREGUARD CENTER", [
+            "Create and inspect local WireGuard configuration files.",
+            "Enter your own authorized server details in the local builder.",
+            "Keep private keys secret and never share them publicly."
+        ]),
+        ("04 - PROFILE MANAGER", [
+            "Create and manage local profiles.",
+            "Use profiles to organize your saved project information.",
+            "Review profile details before making changes."
+        ]),
+        ("05 - IMPORT CENTER", [
+            "Import supported local configuration files.",
+            "The importer checks file format and basic structure.",
+            "Invalid or unsupported files may be rejected.",
+            "Only import files from sources you trust and are allowed to use."
+        ]),
+        ("06 - EXPORT CENTER", [
+            "Export supported profile information as TXT or JSON.",
+            "Choose the format requested by your workflow.",
+            "Check the export folder after a successful export."
+        ]),
+        ("07 - QR CENTER", [
+            "Create QR images from supported local configuration data.",
+            "QR images may contain sensitive connection information.",
+            "Do not publish or send private QR images to unknown people."
+        ]),
+        ("08 - BACKUP CENTER", [
+            "Create backups of project data.",
+            "Verify backups before relying on them.",
+            "Store backup files somewhere private and secure.",
+            "A backup may contain sensitive configuration information."
+        ]),
+        ("09 - SYSTEM CENTER", [
+            "View the dashboard, system information and event logs.",
+            "Use logs to review actions performed by the application.",
+            "The dashboard reports local project information."
+        ]),
+        ("10 - ADVANCED MODULES", [
+            "Open additional tools and advanced project sections.",
+            "Some entries may be planned or limited depending on the version.",
+            "A menu entry does not necessarily mean an external service is connected."
+        ]),
+        ("11 - HELP / GUIDE", [
+            "You are viewing the complete AMX user guide.",
+            "Press Enter at the bottom to return to the main menu."
+        ]),
+        ("COMMON WORKFLOW", [
+            "Step 1: Open the relevant menu from the main screen.",
+            "Step 2: Read the instructions displayed by that section.",
+            "Step 3: Select a local file or enter authorized information.",
+            "Step 4: Review the result and check the saved file location.",
+            "Step 5: Keep backups of important project data."
+        ]),
+        ("SECURITY AND PRIVACY", [
+            "Never share passwords, private keys or secret tokens.",
+            "Do not upload private configuration files to public repositories.",
+            "Only use servers and configuration data you are authorized to use.",
+            "A valid file format does not guarantee that a server is online.",
+            "Be careful when scanning QR codes from unknown sources."
+        ]),
+        ("TROUBLESHOOTING", [
+            "If a menu fails, restart the program and review the error message.",
+            "If an import fails, check the file extension and file contents.",
+            "If a QR image is missing, check the QR output folder.",
+            "If a backup fails, check available storage space and permissions.",
+            "Keep the original files before applying major project updates."
+        ]),
+        ("PROJECT INFORMATION", [
+            "PROJECT NAME : AMX GENERATOR",
+            "CREATOR      : AMX",
+            "PLATFORM     : TERMUX / PYTHON",
+            "MODE         : LOCAL CONFIGURATION MANAGEMENT",
+            "Thank you for using AMX GENERATOR."
+        ])
+    ]
+
+    lines = []
+    for title, items in sections:
+        lines.append("")
+        lines.append("  " + title)
+        lines.append("  " + "-" * (inner - 4))
+        for item in items:
+            wrapped = textwrap.wrap(item, width=inner - 5) or [""]
+            for part in wrapped:
+                lines.append("  " + part)
+        lines.append("")
+
+    top = "+" + "=" * (width - 2) + "+"
+    bottom = "+" + "=" * (width - 2) + "+"
+
+    print(f"\n  {BR}{top}{RESET}")
+    print(f"  {BR}|{RESET}{' AMX GENERATOR - HELP CENTER '.center(width-2)}{BR}|{RESET}")
+    print(f"  {BR}{'+' + '-'*(width-2) + '+'}{RESET}")
+
+    for line_text in lines:
+        content = line_text[:inner].ljust(inner)
+        print(f"  {BR}|{RESET} ", end="", flush=True)
+        for ch in content:
+            print(f"{GRAY}{ch}{RESET}", end="", flush=True)
+            time.sleep(0.003)
+        print(f" {BR}|{RESET}")
+
+    print(f"  {BR}{bottom}{RESET}")
+    input(f"\n  {BR}PRESS ENTER TO RETURN TO MAIN MENU{RESET} ")
+
+
+def main_menu():
+    while True:
+        clear()
+        header()
+        status_panel()
+        print(f"\n  {BR}{BOLD}MAIN MENU{RESET}\n")
+        option("01", "OPERATORS", "IRANCELL / HAMRAH AVAL / RIGHTEL")
+        option("02", "CONFIG CENTER", "View, delete, search, inspect, health")
+        option("03", "WIREGUARD CENTER", "Build and inspect local configs")
+        option("04", "PROFILE MANAGER", "Manage saved profiles")
+        option("05", "IMPORT CENTER", "Import and validate files")
+        option("06", "EXPORT CENTER", "Export profiles as TXT or JSON")
+        option("07", "QR CENTER", "QR code tools")
+        option("08", "BACKUP CENTER", "Create and verify backups")
+        option("09", "SYSTEM CENTER", "Dashboard, information and logs")
+        option("10", "ADVANCED MODULES", "Random / WARP / V2Ray / Activation")
+        option("11", "HELP / GUIDE", "User guide and instructions")
+        line()
+        print(f"  {BR}[00]{RESET} {W}EXIT{RESET}")
+        c = input(f"\n  {BR}AMX {W}>> {RESET}").strip()
+        c = c.lstrip("0") or "0"
+
+        if c == "0":
+            clear()
+            print(f"\n  {BR}AMX GENERATOR{RESET}")
+            print(f"  {GRAY}Session closed. Goodbye!{RESET}\n")
+            sys.exit(0)
+        elif c == "1":
+            operator_center()
+        elif c == "2":
+            config_center()
+        elif c == "3":
+            wireguard_center()
+        elif c == "4":
+            run_screen("PROFILE MANAGER", profile_menu, wait=False)
+        elif c == "5":
+            run_screen("IMPORT CENTER", import_menu, wait=False)
+        elif c == "6":
+            run_screen("EXPORT CENTER", export_menu, wait=False)
+        elif c == "7":
+            qr_center()
+        elif c == "8":
+            run_screen("BACKUP CENTER", backup_menu, wait=False)
+        elif c == "9":
+            system_center()
+        elif c == "10":
+            advanced_center()
+        elif c == "11":
+            help_center()
+        else:
+            print(f"\n  {R}Invalid option!{RESET}")
+            time.sleep(1)
+
+
+if __name__ == "__main__":
+    try:
+        main_menu()
+    except KeyboardInterrupt:
+        print(f"\n\n  {R}AMX stopped by user.{RESET}")
+        sys.exit(0)
+
+
+========== operator_center.py ==========
+import json
+import random
+import time
+from pathlib import Path
+from datetime import datetime
+import qrcode
+
+BASE = Path(__file__).resolve().parent
+DATA_FILE = BASE / "data" / "operator_links.json"
+QR_DIR = BASE / "qr"
+QR_DIR.mkdir(exist_ok=True)
+
+RED = "\033[91m"
+YELLOW = "\033[93m"
+GRAY = "\033[90m"
+WHITE = "\033[97m"
+GREEN = "\033[92m"
+RESET = "\033[0m"
+
+OPERATORS = ("IRANCELL", "HAMRAH AVAL", "RIGHTEL")
+
+
+def load_links():
+    try:
+        data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        data = {}
+
+    for operator in OPERATORS:
+        values = data.get(operator, [])
+        if not isinstance(values, list):
+            values = []
+        data[operator] = (values + [""] * 8)[:8]
+
+    DATA_FILE.parent.mkdir(exist_ok=True)
+    DATA_FILE.write_text(
+        json.dumps(data, indent=4, ensure_ascii=False),
+        encoding="utf-8"
+    )
+    return data
+
+
+
+
+def amx_loading_effect():
+    stages = [
+        "INITIALIZING AMX ENGINE",
+        "CHECKING OPERATOR PROFILE",
+        "PREPARING AUTHORIZED LINK",
+        "GENERATING QR DATA",
+        "FINALIZING DISPLAY"
+    ]
+
+    print(f"\n{RED}AMX DISPLAY ENGINE{RESET}")
+    print(f"{YELLOW}┏{'━' * 46}┓{RESET}")
+
+    for index, stage in enumerate(stages, 1):
+        print(f"\n{GRAY}[{index}/5] {stage}{RESET}")
+        for percent in range(0, 101, 5):
+            filled = percent // 5
+            bar = "█" * filled + "░" * (20 - filled)
+            print(
+                f"\r{RED}{bar}{RESET} "
+                f"{YELLOW}{percent:3d}%{RESET}",
+                end="",
+                flush=True
+            )
+            time.sleep(0.31)
+        print()
+
+    print(f"{YELLOW}┗{'━' * 46}┛{RESET}")
+
+def show_link_box(link):
+    width = 50
+    border = "━" * (width + 2)
+    value = str(link)
+    lines = [value[i:i + width] for i in range(0, len(value), width)] or [""]
+
+    print(f"\n{YELLOW}┏{border}┓{RESET}")
+    print(f"{YELLOW}┃{RESET} {GREEN}{'AMX CONFIG LINK':^{width}}{RESET} {YELLOW}┃{RESET}")
+
+    for line in lines:
+        print(f"{YELLOW}┃{RESET} {RED}{line:<{width}}{RESET} {YELLOW}┃{RESET}")
+
+    print(f"{YELLOW}┗{border}┛{RESET}")
+    print(f"{GRAY}[INFO] Full link length: {len(value)} characters{RESET}")
+
+
+def create_link_qr(link):
+    filename = (
+        datetime.now().strftime("%Y%m%d_%H%M%S")
+        + "_" + str(random.randint(1000, 9999)) + ".png"
+    )
+    path = QR_DIR / filename
+
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=4
+    )
+    qr.add_data(link)
+    qr.make(fit=True)
+    qr.make_image(fill_color="black", back_color="white").save(path)
+
+    path.chmod(0o600)
+    print(f"\n{GREEN}[QR CREATED]{RESET} {path}")
+    return path
+
+
+def run_operator(operator):
+    data = load_links()
+    available = [
+        link.strip()
+        for link in data[operator]
+        if isinstance(link, str)
+        and link.strip().startswith(("https://", "http://"))
+    ]
+
+    print(f"\n{RED}AMX OPERATOR CENTER{RESET}")
+    print(f"{GRAY}Selected: {operator}{RESET}")
+
+    if not available:
+        print(f"\n{YELLOW}[EMPTY] No authorized links configured.{RESET}")
+        print("The 8 slots are ready in data/operator_links.json.")
+        return
+
+    selected = random.choice(available)
+
+    amx_loading_effect()
+
+    show_link_box(selected)
+    qr_path = create_link_qr(selected)
+    print_qr_terminal(qr_path)
+
+
+if __name__ == "__main__":
+    print("1. IRANCELL")
+    print("2. HAMRAH AVAL")
+    print("3. RIGHTEL")
+    choice = input("Select operator: ").strip()
+    mapping = {"1": OPERATORS[0], "2": OPERATORS[1], "3": OPERATORS[2]}
+    if choice in mapping:
+        run_operator(mapping[choice])
+
+
+
+def print_qr_terminal(path):
+    try:
+        from PIL import Image
+
+        image = Image.open(path).convert("1")
+
+        # Compact terminal preview: 30 columns, approximately 15 rows
+        target_width = 30
+        target_height = 30
+
+        image = image.resize((target_width, target_height))
+
+        print("\n\033[97mAMX QR PREVIEW — COMPACT\033[0m")
+
+        for y in range(0, target_height, 2):
+            row = ""
+            for x in range(target_width):
+                top = image.getpixel((x, y))
+                bottom = image.getpixel((x, min(y + 1, target_height - 1)))
+
+                if top == 0 and bottom == 0:
+                    row += "█"
+                elif top == 0:
+                    row += "▀"
+                elif bottom == 0:
+                    row += "▄"
+                else:
+                    row += " "
+
+            print(row)
+
+    except Exception as error:
+        print("[QR PREVIEW ERROR]", error)
+
+
+
+========== settings_manager.py ==========
+import json
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+DATA = BASE / "data"
+DATA.mkdir(exist_ok=True)
+
+SETTINGS_FILE = DATA / "settings.json"
+
+DEFAULTS = {
+    "selected_operator": None
+}
+
+
+def load_settings():
+    if not SETTINGS_FILE.exists():
+        save_settings(DEFAULTS)
+        return DEFAULTS.copy()
+
+    try:
+        data = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return DEFAULTS.copy()
+        return {**DEFAULTS, **data}
+    except (OSError, json.JSONDecodeError):
+        return DEFAULTS.copy()
+
+
+def save_settings(settings):
+    SETTINGS_FILE.write_text(
+        json.dumps(settings, indent=4, ensure_ascii=False),
+        encoding="utf-8"
+    )
+
+
+def select_operator(name):
+    allowed = ("IRANCELL", "HAMRAH AVAL", "RIGHTEL")
+
+    if name not in allowed:
+        print("[ERROR] Unknown operator.")
+        return
+
+    settings = load_settings()
+    settings["selected_operator"] = name
+    save_settings(settings)
+    print(f"[SUCCESS] Selected operator: {name}")
+
+
+def show_selected_operator():
+    name = load_settings().get("selected_operator")
+    print("Selected operator:", name or "Not selected")
+
+
+if __name__ == "__main__":
+    show_selected_operator()
+
+
+========== qr_generator.py ==========
+
+import os
+import qrcode
+from config_validator import validate_config
+import secrets
+from datetime import datetime
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+CONFIG_DIR = os.path.join(BASE, "configs")
+QR_DIR = os.path.join(BASE, "qr")
+
+os.makedirs(CONFIG_DIR, exist_ok=True)
+os.makedirs(QR_DIR, exist_ok=True)
+
+
+def generate_qr():
+    print("\033[91m")
+    print("================================")
+    print("       AMX QR GENERATOR")
+    print("================================")
+    print("\033[0m")
+
+    print("Paste your authorized config.")
+    print("Type END on a separate line when finished.\n")
+
+    lines = []
+
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            print("\nInput cancelled.")
+            return
+
+        if line.strip() == "END":
+            break
+
+        lines.append(line)
+
+    config = "\n".join(lines).strip()
+
+    if not config:
+        print("\n[ERROR] Empty configuration.")
+        return
+
+    if len(config) > 10000:
+        print("\n[ERROR] Configuration is too large.")
+        return
+
+    valid, message = validate_config(config)
+
+    if not valid:
+        print(f"\n[INVALID] {message}")
+        print("QR was not created.")
+        return
+
+    print(f"\n[VALID] {message}")
+
+    config_id = (
+        datetime.now().strftime("%Y%m%d_%H%M%S")
+        + "_"
+        + secrets.token_hex(3)
+    )
+
+    config_file = os.path.join(
+        CONFIG_DIR, f"{config_id}.conf"
+    )
+
+    qr_file = os.path.join(
+        QR_DIR, f"{config_id}.png"
+    )
+
+    try:
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=10,
+            border=4
+        )
+
+        qr.add_data(config)
+        qr.make(fit=True)
+
+        image = qr.make_image(
+            fill_color="#B5122B",
+            back_color="white"
+        )
+
+        image.save(qr_file)
+
+        with open(config_file, "w", encoding="utf-8") as file:
+            file.write(config)
+
+        os.chmod(config_file, 0o600)
+        os.chmod(qr_file, 0o600)
+
+        print("\n\033[92m[SUCCESS] QR GENERATED\033[0m")
+        print("--------------------------------")
+        print(f"Config ID : {config_id}")
+        print(f"Config    : {config_file}")
+        print(f"QR Image  : {qr_file}")
+        print("--------------------------------")
+        print("Private configuration saved locally.")
+
+    except Exception as error:
+        print(f"\n[ERROR] {error}")
+
+
+if __name__ == "__main__":
+    generate_qr()
+
+
+========== config_validator.py ==========
+import re
+
+MAX_CONFIG_SIZE = 10000
+
+def validate_config(config):
+    config = config.strip()
+
+    if not config:
+        return False, "Configuration is empty."
+
+    if len(config) > MAX_CONFIG_SIZE:
+        return False, "Configuration is too large."
+
+    if config.startswith("wireguard://"):
+        if len(config) < 30 or any(c.isspace() for c in config):
+            return False, "WireGuard URI format appears incomplete."
+        return True, "WireGuard URI structure detected."
+
+    sections = {}
+    current = None
+
+    for raw in config.splitlines():
+        line = raw.strip()
+
+        if not line or line.startswith(("#", ";")):
+            continue
+
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1].strip().lower()
+            sections.setdefault(current, {})
+            continue
+
+        if "=" in line and current:
+            key, value = line.split("=", 1)
+            sections[current][key.strip().lower()] = value.strip()
+
+    if "interface" not in sections:
+        return False, "Missing section: [Interface]"
+
+    if "peer" not in sections:
+        return False, "Missing section: [Peer]"
+
+    required = {
+        "interface": ("privatekey", "address"),
+        "peer": ("publickey", "endpoint", "allowedips"),
+    }
+
+    for section, fields in required.items():
+        for field in fields:
+            if not sections[section].get(field):
+                return False, f"Missing or empty field: {field}"
+
+    endpoint = sections["peer"]["endpoint"]
+    if ":" not in endpoint:
+        return False, "Endpoint format appears incomplete."
+
+    return True, "WireGuard configuration structure is valid."
+
+
+========== amx_full_test.py ==========
+import os
+import ast
+import sys
+import py_compile
+import importlib.util
+from datetime import datetime
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+REPORT_DIR = os.path.join(BASE, "reports")
+os.makedirs(REPORT_DIR, exist_ok=True)
+
+required = [
+    "config.py",
+    "qr_generator.py",
+    "config_manager.py",
+    "operator_manager.py",
+    "settings_manager.py",
+    "profile_manager.py",
+    "dashboard.py",
+    "export_manager.py",
+    "backup_manager.py",
+    "import_manager.py",
+    "config_inspector.py",
+    "health_manager.py",
+    "wireguard_builder.py",
+    "search_manager.py",
+    "system_logger.py",
+    "config_validator.py",
+]
+
+folders = [
+    "configs", "profiles", "data", "qr", "exports"
+]
+
+results = []
+errors = []
+
+def check(label, ok, detail=""):
+    status = "PASS" if ok else "FAIL"
+    results.append(f"[{status}] {label} {detail}")
+    if not ok:
+        errors.append(label)
+
+print("\n========== AMX FULL SYSTEM TEST ==========\n")
+
+# Required files
+for name in required:
+    path = os.path.join(BASE, name)
+    check("FILE " + name, os.path.isfile(path))
+
+# Required folders
+for name in folders:
+    path = os.path.join(BASE, name)
+    check("FOLDER " + name, os.path.isdir(path))
+
+# Python syntax and AST
+python_files = []
+for root, dirs, files in os.walk(BASE):
+    dirs[:] = [
+        d for d in dirs
+        if d not in ("__pycache__", ".git", "venv")
+    ]
+    for filename in files:
+        if filename.endswith(".py"):
+            python_files.append(os.path.join(root, filename))
+
+for path in python_files:
+    rel = os.path.relpath(path, BASE)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            source = f.read()
+        ast.parse(source)
+        py_compile.compile(path, doraise=True)
+        check("PYTHON " + rel, True)
+    except Exception as exc:
+        check("PYTHON " + rel, False, str(exc))
+
+# Dependency checks
+dependencies = {
+    "qrcode": "qrcode",
+    "PIL": "Pillow",
+    "requests": "requests",
+}
+
+for module, package in dependencies.items():
+    try:
+        found = importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        found = False
+    check("DEPENDENCY " + package, found)
+
+# Required functions
+functions = {
+    "qr_generator.py": ["generate_qr"],
+    "config_manager.py": ["list_configs", "delete_config"],
+    "profile_manager.py": ["profile_menu"],
+    "export_manager.py": ["export_menu"],
+    "backup_manager.py": ["backup_menu"],
+    "import_manager.py": ["import_menu"],
+    "config_inspector.py": ["inspect_configs"],
+    "health_manager.py": ["run_health_check"],
+    "wireguard_builder.py": ["build_wireguard"],
+    "search_manager.py": ["search_configs"],
+}
+
+for filename, expected in functions.items():
+    path = os.path.join(BASE, filename)
+    if not os.path.isfile(path):
+        continue
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        found = {
+            node.name for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        for func in expected:
+            check(filename + " -> " + func, func in found)
+    except Exception as exc:
+        check(filename + " function scan", False, str(exc))
+
+# Report
+passed = sum("[PASS]" in item for item in results)
+failed = len(errors)
+
+report = [
+    "AMX GENERATOR - FULL TEST REPORT",
+    "Date: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    "Python: " + sys.version.split()[0],
+    "Files scanned: " + str(len(python_files)),
+    "PASSED: " + str(passed),
+    "FAILED: " + str(failed),
+    "",
+    *results,
+    "",
+    "NOTE: This is a static and structural test.",
+    "It does not verify VPN connectivity, server access,",
+    "cryptographic validity, or live network operation."
+]
+
+report_text = "\n".join(report)
+report_path = os.path.join(
+    REPORT_DIR,
+    "full_test_report.txt"
+)
+
+with open(report_path, "w", encoding="utf-8") as f:
+    f.write(report_text)
+
+print(report_text)
+print("\nReport saved:", report_path)
+
+# Copy report to Termux clipboard
+if os.system("command -v termux-clipboard-set >/dev/null 2>&1") == 0:
+    import subprocess
+    try:
+        subprocess.run(
+            ["termux-clipboard-set"],
+            input=report_text,
+            text=True,
+            check=True
+        )
+        print("\n[OK] REPORT COPIED TO CLIPBOARD")
+    except Exception:
+        print("\n[INFO] Clipboard copy failed.")
+else:
+    print("\n[INFO] Install Termux:API for clipboard support.")
+
+print("\n========== TEST FINISHED ==========")
+
+
+========== PYTHON SYNTAX CHECK ==========
+config.py: PASS
+operator_center.py: PASS
+settings_manager.py: PASS
+qr_generator.py: PASS
+config_validator.py: PASS
+amx_full_test.py: PASS

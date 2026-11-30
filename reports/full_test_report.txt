@@ -1,0 +1,70 @@
+AMX GENERATOR - FULL TEST REPORT
+Date: 2026-11-30 16:05:48
+Python: 3.13.13
+Files scanned: 24
+PASSED: 59
+FAILED: 0
+
+[PASS] FILE config.py 
+[PASS] FILE qr_generator.py 
+[PASS] FILE config_manager.py 
+[PASS] FILE operator_manager.py 
+[PASS] FILE settings_manager.py 
+[PASS] FILE profile_manager.py 
+[PASS] FILE dashboard.py 
+[PASS] FILE export_manager.py 
+[PASS] FILE backup_manager.py 
+[PASS] FILE import_manager.py 
+[PASS] FILE config_inspector.py 
+[PASS] FILE health_manager.py 
+[PASS] FILE wireguard_builder.py 
+[PASS] FILE search_manager.py 
+[PASS] FILE system_logger.py 
+[PASS] FILE config_validator.py 
+[PASS] FOLDER configs 
+[PASS] FOLDER profiles 
+[PASS] FOLDER data 
+[PASS] FOLDER qr 
+[PASS] FOLDER exports 
+[PASS] PYTHON qr_generator.py 
+[PASS] PYTHON config.py 
+[PASS] PYTHON config_manager.py 
+[PASS] PYTHON config_validator.py 
+[PASS] PYTHON operator_manager.py 
+[PASS] PYTHON settings_manager.py 
+[PASS] PYTHON profile_manager.py 
+[PASS] PYTHON dashboard.py 
+[PASS] PYTHON export_manager.py 
+[PASS] PYTHON system_logger.py 
+[PASS] PYTHON backup_manager.py 
+[PASS] PYTHON import_manager.py 
+[PASS] PYTHON config_inspector.py 
+[PASS] PYTHON health_manager.py 
+[PASS] PYTHON wireguard_builder.py 
+[PASS] PYTHON search_manager.py 
+[PASS] PYTHON amx_menu_patch.py 
+[PASS] PYTHON amx_full_test.py 
+[PASS] PYTHON upgrade_config_center.py 
+[PASS] PYTHON backups/config_center_20261129_225807/config_manager.py 
+[PASS] PYTHON backups/config_center_20261129_225807/config_validator.py 
+[PASS] PYTHON backups/config_center_20261129_225807/config_inspector.py 
+[PASS] PYTHON backups/config_center_20261129_225807/search_manager.py 
+[PASS] PYTHON backups/config_center_20261129_225807/import_manager.py 
+[PASS] DEPENDENCY qrcode 
+[PASS] DEPENDENCY Pillow 
+[PASS] DEPENDENCY requests 
+[PASS] qr_generator.py -> generate_qr 
+[PASS] config_manager.py -> list_configs 
+[PASS] config_manager.py -> delete_config 
+[PASS] profile_manager.py -> profile_menu 
+[PASS] export_manager.py -> export_menu 
+[PASS] backup_manager.py -> backup_menu 
+[PASS] import_manager.py -> import_menu 
+[PASS] config_inspector.py -> inspect_configs 
+[PASS] health_manager.py -> run_health_check 
+[PASS] wireguard_builder.py -> build_wireguard 
+[PASS] search_manager.py -> search_configs 
+
+NOTE: This is a static and structural test.
+It does not verify VPN connectivity, server access,
+cryptographic validity, or live network operation.

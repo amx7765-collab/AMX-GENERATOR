@@ -4,16 +4,16 @@ Advanced Python terminal configuration manager.
 
 Installation on Termux
 
-pkg update -y
+# pkg update -y
 
-pkg install git python -y
+# pkg install git python -y
 
-git clone https://github.com/amx7765-collab/AMX-GENERATOR.git
+# git clone https://github.com/amx7765-collab/AMX-GENERATOR.git
 
-cd AMX-GENERATOR
+# cd AMX-GENERATOR
 
-bash install.sh
-bash run.sh
+# bash install.sh
+# bash run.sh
 
 Features
 
